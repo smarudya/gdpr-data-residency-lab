@@ -11,6 +11,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{51B1479E
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GdprDataResidency.Tests", "tests\GdprDataResidency.Tests\GdprDataResidency.Tests.csproj", "{3BEC4DE2-F9AD-4D71-ABFC-D6EF922D1116}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GdprDataResidency.Api", "src\GdprDataResidency.Api\GdprDataResidency.Api.csproj", "{C2EF4A1F-5EAB-4221-9FB5-D047B764616D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -28,9 +30,14 @@ Global
 		{3BEC4DE2-F9AD-4D71-ABFC-D6EF922D1116}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3BEC4DE2-F9AD-4D71-ABFC-D6EF922D1116}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{3BEC4DE2-F9AD-4D71-ABFC-D6EF922D1116}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C2EF4A1F-5EAB-4221-9FB5-D047B764616D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C2EF4A1F-5EAB-4221-9FB5-D047B764616D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C2EF4A1F-5EAB-4221-9FB5-D047B764616D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C2EF4A1F-5EAB-4221-9FB5-D047B764616D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{5FDF2724-6597-4F35-A7A3-1FBC67CA244A} = {EF8CB299-DC1C-49DA-AEDF-B1F62EF946C3}
 		{3BEC4DE2-F9AD-4D71-ABFC-D6EF922D1116} = {51B1479E-BF56-4053-8175-6D992250884B}
+		{C2EF4A1F-5EAB-4221-9FB5-D047B764616D} = {EF8CB299-DC1C-49DA-AEDF-B1F62EF946C3}
 	EndGlobalSection
 EndGlobal
