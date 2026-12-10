@@ -9,7 +9,33 @@ Home and target are `EU`, `AU`, or `US`. The caller supplies both.
 
 ## What this repository is
 
-A portfolio lab: a class library, unit tests, and a GitHub Actions workflow on .NET 8.
+A portfolio lab: a class library, a thin sample API host, tests, and a GitHub Actions workflow on .NET 8.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Client([client]) -->|POST /records| API[GdprDataResidency.Api]
+    API -->|EnsureWrite target| Policy[ResidencyPolicy<br/>home = server config]
+    API -->|Redact| Redactor[PiiRedactor]
+    Redactor --> Logs[(logs)]
+    Policy -->|home region only| Store[(regional store)]
+    Policy -.->|cross-region| Refuse[403 problem details]
+```
+
+Full write-up (trust boundaries, lab vs production): [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+### Sample host
+
+```bash
+dotnet run --project src/GdprDataResidency.Api
+curl -X POST localhost:5000/records -H "Content-Type: application/json" \
+     -d '{"subjectEmail":"ada@lab.example","targetRegion":"EU"}'   # 201, email not echoed, log shows [REDACTED_EMAIL]
+curl -X POST localhost:5000/records -H "Content-Type: application/json" \
+     -d '{"subjectEmail":"ada@lab.example","targetRegion":"US"}'   # 403 problem details
+```
+
+`Residency:HomeRegion` (default `EU`) and `Residency:Strict` (default `true`) come from configuration; a missing or unknown home region stops the app at startup. Tests assert the raw email never reaches any log line.
 
 Hold the lab to these limits:
 
@@ -60,9 +86,32 @@ Requires the .NET 8 SDK. `global.json` selects the 8.0 feature band.
 
 ## Docs
 
+- [Architecture](docs/ARCHITECTURE.md)
 - [ADR-001: Fail closed on cross-region writes](docs/ADR-001-data-residency.md)
 - [Retention checklist](docs/retention-checklist.md)
 
 ## CI
 
 `.github/workflows/ci.yml` runs `dotnet test` on `ubuntu-latest` with the .NET 8 SDK.
+
+## Portfolio map
+
+This repo is one of ten **portfolio labs for senior cloud / platform roles** (.NET 8, Azure, platform engineering).
+Each lab is deliberately scoped and lists its limits; none claims to be a production system.
+
+| Pack | Repo | Focus |
+|---|---|---|
+| Cloud engineering | [azure-orders-microservice](https://github.com/smarudya/azure-orders-microservice) | Orders API, transactional outbox, Service Bus, problem details |
+| Cloud engineering | [dotnet-aci-k8s-lab](https://github.com/smarudya/dotnet-aci-k8s-lab) | Hardened container, Kubernetes probes, HPA, PDB, network policy |
+| Cloud engineering | [iac-azure-bicep-terraform](https://github.com/smarudya/iac-azure-bicep-terraform) | Bicep + Terraform, naming and cost-tag conventions, mock-provider tests |
+| Cloud engineering | [cloud-observability-demo](https://github.com/smarudya/cloud-observability-demo) | OpenTelemetry, KQL, SLIs/SLOs, burn-rate alerts, incident runbook |
+| Cloud engineering | [ai-assist-api-azure](https://github.com/smarudya/ai-assist-api-azure) | Azure OpenAI assist API, per-client rate limits, request size limits |
+| Institutional | [entra-oidc-secure-api](https://github.com/smarudya/entra-oidc-secure-api) | Entra ID / OIDC resource server, exact-scope policies, JWKS |
+| Institutional | [multi-tenant-saas-dotnet](https://github.com/smarudya/multi-tenant-saas-dotnet) | Tenant isolation, per-tenant quotas and rate limits |
+| Institutional | [event-payments-saga](https://github.com/smarudya/event-payments-saga) | Idempotent payments, saga + compensation, outbox, audit |
+| Institutional | [gdpr-data-residency-lab](https://github.com/smarudya/gdpr-data-residency-lab) | Fail-closed data residency, PII log redaction |
+| Institutional | [platform-golden-path](https://github.com/smarudya/platform-golden-path) | Service template, shared HTTP baseline (ADR-0002), CODEOWNERS |
+
+Every ASP.NET Core API in the portfolio follows the same HTTP baseline: `X-Correlation-ID`, security headers,
+RFC 7807 problem details and `/health` + `/ready` probes
+([ADR-0002](https://github.com/smarudya/platform-golden-path/blob/main/docs/adr/0002-service-baseline.md)).
